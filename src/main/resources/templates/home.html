@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Transporte Mandrille</title>
+    <link href="/style.css" rel="stylesheet" type="text/css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body class="bodyHome">
+
+    <div class="sidebar">
+        <h3>Transporte Mandrille</h3>
+        <a th:href="@{/chofer}">Chofer</a>
+        <a th:href="@{/camion}">Camion</a>
+        <a th:href="@{/cliente}">Cliente</a>
+        <a th:href="@{/viaje}">Viaje</a>
+        <a th:href="@{/usuario}">Usuario</a>
+    </div>
+
+    <div class="content" id="mainContent">
+        <div th:replace="~{${fragment} :: content}"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

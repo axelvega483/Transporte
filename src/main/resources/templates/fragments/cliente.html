@@ -1,0 +1,138 @@
+<!-- fragments/cliente.html -->
+<div th:fragment="content">
+    <h2>Gestión de Clientes</h2>
+
+    <!-- Botón para abrir el modal de agregar -->
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalAgregarCliente">
+        Agregar Cliente
+    </button>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th>Dirección</th>
+                    <th>Fecha Registro</th>
+                    <th>Fecha Modificación</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="cliente : ${listaCliente}">
+                    <td th:text="${cliente.nombre}">Nombre</td>
+                    <td th:text="${cliente.apellido}">Apellido</td>
+                    <td th:text="${cliente.email}">Email</td>
+                    <td th:text="${cliente.telefono}">Teléfono</td>
+                    <td th:text="${cliente.direccion}">Dirección</td>
+                    <td th:text="${cliente.fechaRegistro != null} ? ${#temporals.format(cliente.fechaRegistro, 'dd/MM/yyyy HH:mm')} : ''">Fecha Registro</td>
+                    <td th:text="${cliente.fechaModificacion != null} ? ${#temporals.format(cliente.fechaModificacion, 'dd/MM/yyyy HH:mm')} : ''">Fecha Modificación</td>
+                    <td th:text="${cliente.activo} ? 'Sí' : 'No'">Activo</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning"
+                                data-bs-toggle="modal"
+                                th:attr="data-bs-target='#modalEditar' + ${cliente.id}">
+                            Editar
+                        </button>                   
+                        <form th:if="${cliente.activo}" th:action="@{/cliente/eliminar/{id}(id=${cliente.id})}" method="post" style="display:inline;">
+                            <button class="btn btn-sm btn-danger" type="submit"
+                                    onclick="return confirm('¿Estás seguro de que deseas dar de baja a este cliente?');">
+                                Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal Agregar Cliente -->
+    <div class="modal fade" id="modalAgregarCliente" tabindex="-1" aria-labelledby="modalAgregarClienteLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/cliente/guardar}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalAgregarClienteLabel">Agregar Cliente</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="nombreAgregar">Nombre</label>
+                            <input id="nombreAgregar" type="text" name="nombre" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="apellidoAgregar">Apellido</label>
+                            <input id="apellidoAgregar" type="text" name="apellido" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="emailAgregar">Email</label>
+                            <input id="emailAgregar" type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="telefonoAgregar">Teléfono</label>
+                            <input id="telefonoAgregar" type="text" name="telefono" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="direccionAgregar">Dirección</label>
+                            <input id="direccionAgregar" type="text" name="direccion" class="form-control" required>
+                        </div>
+                        <input type="hidden" name="activo" value="true" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modales para Editar Clientes -->
+    <div th:each="cliente : ${listaCliente}">
+        <div class="modal fade" th:id="'modalEditar' + ${cliente.id}" tabindex="-1"
+             th:aria-labelledby="'modalEditarLabel' + ${cliente.id}" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/cliente/editar}" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title" th:id="'modalEditarLabel' + ${cliente.id}">Editar Cliente</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="id" th:value="${cliente.id}" />
+                            <div class="mb-3">
+                                <label th:for="'nombreEditar' + ${cliente.id}">Nombre</label>
+                                <input th:id="'nombreEditar' + ${cliente.id}" type="text" class="form-control" name="nombre" th:value="${cliente.nombre}" required />
+                            </div>
+                            <div class="mb-3">
+                                <label th:for="'apellidoEditar' + ${cliente.id}">Apellido</label>
+                                <input th:id="'apellidoEditar' + ${cliente.id}" type="text" class="form-control" name="apellido" th:value="${cliente.apellido}" required />
+                            </div>
+                            <div class="mb-3">
+                                <label th:for="'emailEditar' + ${cliente.id}">Email</label>
+                                <input th:id="'emailEditar' + ${cliente.id}" type="email" class="form-control" name="email" th:value="${cliente.email}" required />
+                            </div>
+                            <div class="mb-3">
+                                <label th:for="'telefonoEditar' + ${cliente.id}">Teléfono</label>
+                                <input th:id="'telefonoEditar' + ${cliente.id}" type="text" class="form-control" name="telefono" th:value="${cliente.telefono}" required />
+                            </div>
+                            <div class="mb-3">
+                                <label th:for="'direccionEditar' + ${cliente.id}">Dirección</label>
+                                <input th:id="'direccionEditar' + ${cliente.id}" type="text" class="form-control" name="direccion" th:value="${cliente.direccion}" required />
+                            </div>
+                            <input type="hidden" name="activo" th:value="${cliente.activo}" />
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

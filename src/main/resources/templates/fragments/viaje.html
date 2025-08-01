@@ -1,0 +1,279 @@
+<div th:fragment="content">
+    <h2>Gestión de Viajes</h2>
+
+    <!-- Botón para abrir el modal de agregar -->
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#nuevoViajeModal">
+        Cargar Viaje
+    </button>
+
+    <!-- Tabla de viajes -->
+    <table class="table table-bordered align-middle">
+        <thead class="table-light text-center">
+            <tr>
+                <th>Fecha</th>
+                <th>Camión</th>
+                <th>Chofer</th>
+                <th>Cliente</th>
+                <th>CTG</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th class="text-end">Peso</th>
+                <th class="text-end">Tarifa</th>
+                <th>N° Factura</th>
+                <th class="text-end">Gasoil</th>
+                <th class="text-end">Ad. Chofer</th>
+                <th class="text-end">Descuento</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="detalle : ${listaViajeDetalles}">
+                <td class="text-center text-nowrap" th:text="${#temporals.format(detalle.viaje.fecha, 'dd/MM/yyyy')}">--</td>
+                <td class="text-center" th:text="${detalle.camion.patente}">ABC123</td>
+                <td class="text-center" th:text="${detalle.chofer.nombre}">Gabriela</td>
+                <td class="text-center" th:text="${detalle.cliente.nombre}">Axel</td>
+                <td class="text-center" th:text="${detalle.ctg}">CTG123</td>
+                <td class="text-center" th:text="${detalle.origen}">selvaaaa</td>
+                <td class="text-center" th:text="${detalle.destino}">ceres</td>
+
+                <td class="text-end fw-semibold text-primary text-nowrap"
+                    th:text="${#numbers.formatDecimal(detalle.tonelada, 1, 'POINT', (detalle.tonelada % 1 == 0) ? 0 : 2, 'COMMA')} + ' T'">10 T</td>
+
+                <td class="text-end fw-semibold text-nowrap"
+                    th:text="'$' + ${#numbers.formatDecimal(detalle.tarifa.total, 1, 'POINT', 0, 'POINT')}">$12,000</td>
+
+                <td class="text-center" th:text="${detalle.numeroFacturaAfip}">123546</td>
+
+                <td class="text-end text-secondary text-nowrap"
+                    th:text="${#numbers.formatDecimal(detalle.costo.gasolina, 1, 'POINT', 0, 'POINT')} + ' L'">1.500 L</td>
+
+                <td class="text-end text-secondary text-center"
+                    th:text="'$' + ${#numbers.formatDecimal(detalle.costo.adelantoChofer, 1, 'POINT', 0, 'POINT')}">$50,000</td>
+
+                <td class="text-end text-success fw-semibold text-center"
+                    th:text="'$' + ${#numbers.formatDecimal(detalle.tarifa.totalConDescuento, 1, 'POINT', 0, 'POINT')}">$10,800</td>
+
+                <td th:class="'text-center fw-bold text-nowrap ' + (detalle.viaje.activo ? 'text-warning' : 'text-success')"
+                    th:text="${detalle.viaje.activo ? 'PENDIENTE' : 'FACTURADO'}">
+                    PENDIENTE
+                </td>
+
+                <td class="text-center text-nowrap">
+                    <div class="d-flex justify-content-center gap-1">
+                        <button class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal"
+                                th:attr="data-bs-target='#modalEditar' + ${detalle.viaje.id}">
+                            Editar
+                        </button>
+
+                        <form th:if="${detalle.viaje.activo}"
+                              th:action="@{/viaje/cobrar/{id}(id=${detalle.viaje.id})}"
+                              method="post"
+                              onsubmit="return confirm('¿Estás seguro de que este viaje está pagado?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">
+                                Cobrar
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <!-- Modal para registrar nuevo viaje -->
+    <div class="modal fade" id="nuevoViajeModal" tabindex="-1" aria-labelledby="nuevoViajeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="nuevoViajeModalLabel">Registrar Nuevo Viaje</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <form th:action="@{/viaje/guardar}" method="post">
+                    <div class="modal-body row g-3 p-4">
+
+                        <!-- Camión -->
+                        <div class="col-md-6">
+                            <label class="form-label">Camión</label>
+                            <select class="form-select" name="camionId" required>
+                                <option th:each="camion : ${listaCamion}" 
+                                        th:value="${camion.id}" 
+                                        th:text="${camion.patente}">Camión</option>
+                            </select>
+                        </div>
+
+                        <!-- Chofer -->
+                        <div class="col-md-6">
+                            <label class="form-label">Chofer</label>
+                            <select class="form-select" name="choferId" required>
+                                <option th:each="chofer : ${listaChofer}" 
+                                        th:value="${chofer.id}" 
+                                        th:text="${chofer.nombre}">Chofer</option>
+                            </select>
+                        </div>
+
+                        <!-- Cliente -->
+                        <div class="col-md-6">
+                            <label class="form-label">Cliente</label>
+                            <select class="form-select" name="clienteId" required>
+                                <option th:each="cliente : ${listaCliente}" 
+                                        th:value="${cliente.id}" 
+                                        th:text="${cliente.nombre}">Cliente</option>
+                            </select>
+                        </div>
+
+                        <!-- Origen -->
+                        <div class="col-md-6">
+                            <label class="form-label">Origen</label>
+                            <input type="text" class="form-control" name="origen" required>
+                        </div>
+
+                        <!-- Destino -->
+                        <div class="col-md-6">
+                            <label class="form-label">Destino</label>
+                            <input type="text" class="form-control" name="destino" required>
+                        </div>
+
+                        <!-- CTG -->
+                        <div class="col-md-4">
+                            <label class="form-label">CTG</label>
+                            <input type="text" class="form-control" name="ctg" required>
+                        </div>
+
+                        <!-- Kilos transportados -->
+                        <div class="col-md-4">
+                            <label class="form-label">Toneladas transportadas</label>
+                            <input type="number" step="0.01" class="form-control" name="tonelada" required>
+                        </div>
+
+                        <!-- N° Factura AFIP -->
+                        <div class="col-md-4">
+                            <label class="form-label">N° Factura AFIP</label>
+                            <input type="text" class="form-control" name="numeroFacturaAfip">
+                        </div>
+
+                        <!-- Tarifa total -->
+                        <div class="col-md-4">
+                            <label class="form-label">Tarifa Total ($)</label>
+                            <input type="number" step="0.01" class="form-control" name="tarifaTotal" required>
+                        </div>
+
+                        <!-- Descuento -->
+                        <div class="col-md-4">
+                            <label class="form-label">Descuento (%)</label>
+                            <input type="number" step="0.01" class="form-control" name="porcentajeDescuento">
+                        </div>
+                        <!-- Costo Gasoil -->
+                        <div class="col-md-4">
+                            <label class="form-label">Gasoil (L)</label>
+                            <input type="number" step="0.01" class="form-control" name="gasoil" required>
+                        </div>
+
+                        <!-- Adelanto Chofer -->
+                        <div class="col-md-4">
+                            <label class="form-label">Adelanto Chofer</label>
+                            <input type="number" step="0.01" class="form-control" name="adelantoChofer" required>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Guardar Viaje</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modales de edición, uno por cada detalle -->
+    <div th:each="detalle : ${listaViajeDetalles}">
+        <div class="modal fade" th:id="'modalEditar' + ${detalle.viaje.id}" tabindex="-1" 
+             th:aria-labelledby="'modalEditarLabel' + ${detalle.viaje.id}" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:id="'modalEditarLabel' + ${detalle.viaje.id}">Editar Viaje</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <form th:action="@{/viaje/editar}" method="post">
+                        <input type="hidden" name="detalleId" th:value="${detalle.viaje.id}"  />
+                        <div class="modal-body row g-3 p-4">
+                            <div class="col-md-6">
+                                <label class="form-label" th:for="'camionSelect' + ${detalle.viaje.id}">Camión</label>
+                                <select th:id="'camionSelect' + ${detalle.viaje.id}" name="camionId" class="form-select" required>
+                                    <option value="" disabled>Seleccione un camión</option>
+                                    <option th:each="camion : ${listaCamion}" 
+                                            th:value="${camion.id}" 
+                                            th:text="${camion.patente}" 
+                                            th:selected="${camion.id == detalle.camion.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:for="'choferSelect' + ${detalle.viaje.id}">Chofer</label>
+                                <select th:id="'choferSelect' + ${detalle.viaje.id}" name="choferId" class="form-select" required>
+                                    <option value="" disabled>Seleccione un chofer</option>
+                                    <option th:each="chofer : ${listaChofer}" 
+                                            th:value="${chofer.id}" 
+                                            th:text="${chofer.nombre}" 
+                                            th:selected="${chofer.id == detalle.chofer.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:for="'clienteSelect' + ${detalle.viaje.id}">Cliente</label>
+                                <select th:id="'clienteSelect' + ${detalle.viaje.id}" name="clienteId" class="form-select" required>
+                                    <option value="" disabled>Seleccione un cliente</option>
+                                    <option th:each="cliente : ${listaCliente}" 
+                                            th:value="${cliente.id}" 
+                                            th:text="${cliente.nombre}" 
+                                            th:selected="${cliente.id == detalle.cliente.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label th:for="'origenInput' + ${detalle.viaje.id}" class="form-label">Origen</label>
+                                <input th:id="'origenInput' + ${detalle.viaje.id}" type="text" name="origen" class="form-control" th:value="${detalle.origen}" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label th:for="'destinoInput' + ${detalle.viaje.id}" class="form-label">Destino</label>
+                                <input th:id="'destinoInput' + ${detalle.viaje.id}" type="text" name="destino" class="form-control" th:value="${detalle.destino}" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label th:for="'ctgInput' + ${detalle.viaje.id}" class="form-label">CTG</label>
+                                <input th:id="'ctgInput' + ${detalle.viaje.id}" type="text" name="ctg" class="form-control" th:value="${detalle.ctg}" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label th:for="'kilosInput' + ${detalle.viaje.id}" class="form-label">Toneladas transportadas</label>
+                                <input th:id="'kilosInput' + ${detalle.viaje.id}" type="number" step="0.01" name="tonelada" class="form-control" th:value="${detalle.tonelada}" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label th:for="'facturaInput' + ${detalle.viaje.id}" class="form-label">N° Factura AFIP</label>
+                                <input th:id="'facturaInput' + ${detalle.viaje.id}" type="text" name="numeroFacturaAfip" class="form-control" th:value="${detalle.numeroFacturaAfip}" />
+                            </div>
+                            <div class="col-md-4">
+                                <label th:for="'tarifaInput' + ${detalle.viaje.id}" class="form-label">Tarifa total</label>
+                                <input th:id="'tarifaInput' + ${detalle.viaje.id}" type="text" name="tarifaTotal" class="form-control" th:value="${detalle.tarifa.total}" />
+                            </div>
+                            <div class="col-md-4">
+                                <label th:for="'descuentoInput' + ${detalle.viaje.id}" class="form-label">Descuento (%)</label>
+                                <input th:id="'descuentoInput' + ${detalle.viaje.id}" type="text" name="porcentajeDescuento" class="form-control" th:value="${detalle.tarifa.descuentoPorcentaje}" />
+                            </div>
+                            <div class="col-md-4">
+                                <label th:for="'gasoilInput' + ${detalle.viaje.id}" class="form-label">Gasoil (L)</label>
+                                <input th:id="'gasoilInput' + ${detalle.viaje.id}" type="text" name="gasoil" class="form-control" th:value="${detalle.costo.gasolina}" />
+                            </div>
+                            <div class="col-md-4">
+                                <label th:for="'adelantoChoferInput' + ${detalle.viaje.id}" class="form-label">Adelanto chofer</label>
+                                <input th:id="'adelantoChoferInput' + ${detalle.viaje.id}" type="text" name="adelantoChofer" class="form-control" th:value="${detalle.costo.adelantoChofer}" />
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Guardar Cambios</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

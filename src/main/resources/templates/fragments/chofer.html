@@ -1,0 +1,128 @@
+<div th:fragment="content">
+    <h2>Gestión de Choferes</h2>
+
+    <!-- Botón para abrir el modal de agregar -->
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalAgregarChofer">
+        Agregar Chofer
+    </button>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>DNI</th>
+                    <th>Teléfono</th>
+                    <th>Fecha Registro</th>
+                    <th>Fecha Modificacion</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="chofer : ${listaChofer}">
+                    <td th:text="${chofer.nombre}"></td>
+                    <td th:text="${chofer.apellido}"></td>
+                    <td th:text="${chofer.dni}"></td>
+                    <td th:text="${chofer.telefono}"></td>
+                    <td th:text="${#temporals.format(chofer.fechaAlta, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${#temporals.format(chofer.fechaModificacion, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${chofer.activo ? 'Sí' : 'No'}"></td>
+                    <td>
+                        <button class="btn btn-sm btn-warning"
+                                th:data-bs-toggle="modal"
+                                th:data-bs-target="'#modalEditar' + ${chofer.id}">
+                            Editar
+                        </button>                   
+                        <form th:if="${chofer.activo}" th:action="@{/chofer/eliminar/{id}(id=${chofer.id})}" method="post" style="display:inline;">
+                            <button class="btn btn-sm btn-danger" type="submit"
+                                    onclick="return confirm('¿Estás seguro de que deseas dar de baja a este chofer?');">
+                                Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+    <!-- Modal Agregar Chofer -->
+    <div class="modal fade" id="modalAgregarChofer" tabindex="-1" aria-labelledby="modalAgregarChoferLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/chofer/guardar}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalAgregarChoferLabel">Agregar Chofer</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>Nombre</label>
+                            <input type="text" name="nombre" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Apellido</label>
+                            <input type="text" name="apellido" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>DNI</label>
+                            <input type="text" name="dni" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Teléfono</label>
+                            <input type="text" name="telefono" class="form-control" required>
+                        </div>
+                        <input type="hidden" name="activo" value="true">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modales para Editar -->
+    <div th:each="chofer : ${listaChofer}">
+        <div class="modal fade" th:id="'modalEditar' + ${chofer.id}" tabindex="-1"
+             th:aria-labelledby="'modalEditarLabel' + ${chofer.id}" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/chofer/editar}" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title" th:id="'modalEditarLabel' + ${chofer.id}">Editar Chofer</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="id" th:value="${chofer.id}">
+                            <div class="mb-3">
+                                <label>Nombre</label>
+                                <input type="text" class="form-control" name="nombre" th:value="${chofer.nombre}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label>Apellido</label>
+                                <input type="text" class="form-control" name="apellido" th:value="${chofer.apellido}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label>DNI</label>
+                                <input type="text" class="form-control" name="dni" th:value="${chofer.dni}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label>Teléfono</label>
+                                <input type="text" class="form-control" name="telefono" th:value="${chofer.telefono}" required>
+                            </div>
+                            <input type="hidden" name="activo" th:value="${chofer.activo}">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

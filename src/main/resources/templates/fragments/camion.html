@@ -1,0 +1,119 @@
+<div th:fragment="content">
+    <h2>Gestión de Camiones</h2>
+
+    <!-- Botón para abrir el modal de agregar -->
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalAgregarCamion">
+        Agregar Camion
+    </button>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Patente</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Fecha Registro</th>
+                    <th>Fecha Modificacion</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="camion : ${listaCamion}">
+                    <td th:text="${camion.patente}"></td>
+                    <td th:text="${camion.marca}"></td>
+                    <td th:text="${camion.modelo}"></td>
+                    <td th:text="${#temporals.format(camion.fechaAlta, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${#temporals.format(camion.fechaModificacion, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${camion.activo ? 'Sí' : 'No'}"></td>
+                    <td>
+                        <button class="btn btn-sm btn-warning"
+                                th:data-bs-toggle="modal"
+                                th:data-bs-target="'#modalEditar' + ${camion.id}">
+                            Editar
+                        </button>                   
+                        <form th:if="${camion.activo}" th:action="@{/camion/eliminar/{id}(id=${camion.id})}" method="post" style="display:inline;">
+                            <button class="btn btn-sm btn-danger" type="submit"
+                                    onclick="return confirm('¿Estás seguro de que deseas dar de baja a este camión?');">
+                                Eliminar
+                            </button>
+                        </form>
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+    <!-- Modal Agregar Chofer -->
+    <div class="modal fade" id="modalAgregarCamion" tabindex="-1" aria-labelledby="modalAgregarCamionLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/camion/guardar}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalAgregarCamionLabel">Agregar Camion</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>Patente</label>
+                            <input type="text" name="patente" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Marca</label>
+                            <input type="text" name="marca" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Modelo</label>
+                            <input type="text" name="modelo" class="form-control" required>
+                        </div>
+                        <input type="hidden" name="activo" value="true">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modales para Editar -->
+    <div th:each="camion : ${listaCamion}">
+        <div class="modal fade" th:id="'modalEditar' + ${camion.id}" tabindex="-1"
+             th:aria-labelledby="'modalEditarLabel' + ${camion.id}" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/camion/editar}" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title" th:id="'modalEditarLabel' + ${camion.id}">Editar Camion</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="id" th:value="${camion.id}">
+                            <div class="mb-3">
+                                <label>Patente</label>
+                                <input type="text" class="form-control" name="patente" th:value="${camion.patente}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label>Marca</label>
+                                <input type="text" class="form-control" name="marca" th:value="${camion.marca}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label>Modelo</label>
+                                <input type="text" class="form-control" name="modelo" th:value="${camion.modelo}" required>
+                            </div>                            
+                            <input type="hidden" name="activo" th:value="${camion.activo}">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
